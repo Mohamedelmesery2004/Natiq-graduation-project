@@ -1,0 +1,232 @@
+/* Dashboard layout, navbar, and profile card styles */
+
+/* ── Layout ── */
+.dash-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #072b34 0%, #2a4f2b 55%, #496f23 100%);
+  background-attachment: fixed;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ── Navbar ── */
+.dash-nav {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: 72px;
+  border-bottom: 1px solid #eef1ec;
+  background: #ffffff;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Global rule to fix dark titles on dark background */
+.cm-title, .um-title, .rm-title, .pm-title {
+  color: #ffffff !important;
+}
+
+.dash-logo {
+  width: 110px;
+  height: auto;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.dash-nav-links {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.dash-nav-item {
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.dash-nav-item:hover {
+  color: #042835;
+  background: #f4f5f7;
+}
+
+.dash-nav-item.active {
+  color: #042835;
+  background: #CAF301;
+}
+
+.dash-logout-btn {
+  background: #CAF301;
+  color: #042835;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 22px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.dash-logout-btn:hover {
+  background: #b8db00;
+}
+
+/* ── Main Content ── */
+.dash-main {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 24px;
+}
+
+.dash-coming-soon {
+  margin-top: 120px;
+  font-size: 20px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ── Profile Card ── */
+.profile-card {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08);
+  padding: 40px 56px 36px;
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 24px;
+  align-self: flex-start;
+}
+
+/* ── Avatar ── */
+.avatar-wrapper {
+  margin-bottom: 28px;
+}
+
+.avatar-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #dce3c6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #55711d;
+  text-transform: uppercase;
+}
+
+/* ── Fields ── */
+.profile-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.field-row {
+  display: flex;
+  gap: 16px;
+}
+
+.field-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+}
+
+.field-group input {
+  height: 52px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 30px;
+  padding: 0 22px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+  outline: none;
+  transition: border 0.2s, background 0.2s;
+}
+
+.field-group input:focus {
+  border-color: #CAF301;
+  background: rgba(255,255,255,0.12);
+}
+
+/* ── Edit Button ── */
+.edit-user-btn {
+  width: 100%;
+  height: 50px;
+  background: #CAF301;
+  color: #042835;
+  border: none;
+  border-radius: 30px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: background 0.2s;
+}
+
+.edit-user-btn:hover {
+  background: #b8db00;
+}
+
+/* ── Timestamps ── */
+.profile-timestamps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 10px;
+}
+
+.profile-timestamps strong {
+  font-weight: 600;
+  color: #CAF301;
+}
