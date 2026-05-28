@@ -13,6 +13,8 @@ const Login = () => {
     const navigate = useNavigate();
     const [isLogin, setIsLogin] = useState(true);
     const [step, setStep] = useState(1);
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
+    const [loginStatus, setLoginStatus] = useState(null);
 
     // States for Checkboxes (Step 3)
     const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -21,8 +23,17 @@ const Login = () => {
 
     React.useEffect(() => {
         const token = localStorage.getItem('agent_token');
+        const userStr = localStorage.getItem('agent_user');
         if (token) {
-            navigate('/dashboard');
+            try {
+                const user = JSON.parse(userStr);
+                if (user?.role === 'team_leader') navigate('/team-leader');
+                else if (user?.role === 'company_manager') navigate('/management');
+                else if (user?.role === 'company_owner') navigate('/owner-dashboard');
+                else navigate('/dashboard');
+            } catch(e) {
+                navigate('/dashboard');
+            }
         }
     }, [navigate]);
 
@@ -62,18 +73,31 @@ const Login = () => {
 
         if (isLogin) {
             if (!formData.email.includes('@') || formData.password.length < 6) {
+                setLoginStatus('error');
                 toast.error("Invalid email or password!");
+                setTimeout(() => setLoginStatus(null), 1500);
                 return;
             }
             
+            setIsLoggingIn(true);
+            setLoginStatus('success');
+
             // Call actual agent API instead of simulated timeout
             agentApi.login(formData.email, formData.password, 'prime-store')
                 .then(data => {
                     toast.success("Welcome back to NATIQ!");
-                    setTimeout(() => navigate("/dashboard"), 1000);
+                    setTimeout(() => {
+                        if (data.user?.role === 'team_leader') navigate("/team-leader");
+                        else if (data.user?.role === 'company_manager') navigate("/management");
+                        else if (data.user?.role === 'company_owner') navigate("/owner-dashboard");
+                        else navigate("/dashboard");
+                    }, 1200);
                 })
                 .catch(err => {
+                    setIsLoggingIn(false);
+                    setLoginStatus('error');
                     toast.error(err.message || 'Login failed');
+                    setTimeout(() => setLoginStatus(null), 1500);
                 });
             
         } else {
@@ -118,28 +142,34 @@ const Login = () => {
                 <img src={logo} alt="NATIQ Logo" className="main-logo" />
             </div>
 
-            <div className="auth-container">
-                <div className="form-header">
-                    <h1>{isLogin ? 'Log in' : (step === 3 ? 'Company Information' : 'Sign up')}</h1>
-                    <p>
-                        {isLogin ? "Log in to your NATIQ account" :
-                            (step === 1 ? "Personal Details" :
-                                step === 2 ? "Account Security" :
-                                    "Set your company information for Natiq to continue")}
-                    </p>
-                </div>
+            <div className={`auth-container ${isLoggingIn ? 'logging-in' : ''}`}>
+                {isLoggingIn ? (
+                    <div className="login-loading-screen">
+                        <img src={logo} alt="NATIQ Logo" className="login-loading-logo" />
+                    </div>
+                ) : (
+                    <>
+                        <div className="form-header">
+                            <h1>{isLogin ? 'Log in' : (step === 3 ? 'Company Information' : 'Sign up')}</h1>
+                            <p>
+                                {isLogin ? "Log in to your NATIQ account" :
+                                    (step === 1 ? "Personal Details" :
+                                        step === 2 ? "Account Security" :
+                                            "Set your company information for Natiq to continue")}
+                            </p>
+                        </div>
 
                 <form className="auth-form" onSubmit={handleAction}>
                     {/* --- LOGIN VIEW --- */}
                     {isLogin && (
                         <>
                             <div className="input-group">
-                                <label>Email Address</label>
-                                <input name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="example@mail.com" />
+                                <label>Enter your email</label>
+                                <input className={loginStatus === 'error' ? 'input-error' : loginStatus === 'success' ? 'input-success' : ''} name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="Email" />
                             </div>
                             <div className="input-group">
-                                <label>Password</label>
-                                <input name="password" type="password" value={formData.password} onChange={handleChange} required placeholder="Enter password" />
+                                <label>Enter your password</label>
+                                <input className={loginStatus === 'error' ? 'input-error' : loginStatus === 'success' ? 'input-success' : ''} name="password" type="password" value={formData.password} onChange={handleChange} required placeholder="Password" />
                             </div>
                         </>
                     )}
@@ -245,6 +275,8 @@ const Login = () => {
                         </span>
                     </p>
                 </div>
+                </>
+                )}
             </div>
         </div>
     );

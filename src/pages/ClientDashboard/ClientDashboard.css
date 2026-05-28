@@ -1126,3 +1126,15 @@
   height: 18px;
   color: #888;
 }
+
+/* ── Blur Fade Entrance Animation ── */
+@keyframes clientBlurFadeIn {
+  0% { opacity: 0; filter: blur(12px); transform: translateY(15px); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.cd-layout .cd-main {
+  opacity: 0;
+  animation: clientBlurFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.05s;
+}

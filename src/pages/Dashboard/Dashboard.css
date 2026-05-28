@@ -1,232 +1,206 @@
-/* Dashboard layout, navbar, and profile card styles */
+/* Content-area only — layout/sidebar/topbar come from NatiqDashboard.css */
 
-/* ── Layout ── */
-.dash-wrapper {
-  min-height: 100vh;
-  background: linear-gradient(to bottom, #072b34 0%, #2a4f2b 55%, #496f23 100%);
-  background-attachment: fixed;
-  font-family: 'Poppins', sans-serif;
-}
-
-/* ── Navbar ── */
-.dash-nav {
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  height: 72px;
-  border-bottom: 1px solid #eef1ec;
-  background: #ffffff;
-  gap: 20px;
-  box-sizing: border-box;
-  width: 100%;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-}
-
-/* Global rule to fix dark titles on dark background */
-.cm-title, .um-title, .rm-title, .pm-title {
-  color: #ffffff !important;
-}
-
-.dash-logo {
-  width: 110px;
-  height: auto;
-  flex-shrink: 0;
-  margin-right: 8px;
-}
-
-.dash-nav-links {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 16px;
+.mgr-content {
+  padding: 20px 24px;
   flex: 1;
-  align-items: center;
-  justify-content: center;
 }
 
-.dash-nav-item {
-  font-size: 14px;
-  font-weight: 600;
-  color: #555;
-  cursor: pointer;
-  padding: 6px 14px;
-  border-radius: 20px;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-
-.dash-nav-item:hover {
-  color: #042835;
-  background: #f4f5f7;
-}
-
-.dash-nav-item.active {
-  color: #042835;
-  background: #CAF301;
-}
-
-.dash-logout-btn {
-  background: #CAF301;
-  color: #042835;
-  border: none;
-  border-radius: 8px;
-  padding: 9px 22px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.2s;
-}
-
-.dash-logout-btn:hover {
-  background: #b8db00;
-}
-
-/* ── Main Content ── */
-.dash-main {
+/* ── Overview ── */
+.mgr-overview {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 60px 24px;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.dash-coming-soon {
-  margin-top: 120px;
+/* ── Staggered blur-fade identical to agent dashboard bento grid ── */
+.mgr-hero,
+.mgr-kpi-grid > *,
+.mgr-panels-grid > * {
+  opacity: 0;
+  animation: cdBlurFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mgr-hero                        { animation-delay: 0.05s; }
+.mgr-kpi-grid > *:nth-child(1)   { animation-delay: 0.15s; }
+.mgr-kpi-grid > *:nth-child(2)   { animation-delay: 0.25s; }
+.mgr-kpi-grid > *:nth-child(3)   { animation-delay: 0.35s; }
+.mgr-kpi-grid > *:nth-child(4)   { animation-delay: 0.45s; }
+.mgr-panels-grid > *:nth-child(1){ animation-delay: 0.40s; }
+.mgr-panels-grid > *:nth-child(2){ animation-delay: 0.50s; }
+
+/* Sub-pages fade in (NatiqDashboard.css already handles audit/users/roles etc.) */
+.mgr-profile-card {
+  opacity: 0;
+  animation: cdBlurFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.05s;
+}
+
+/* ── Hero banner ── */
+.mgr-hero {
+  border-radius: 16px;
+  background: linear-gradient(120deg, #042835, #0f4a5f);
+  color: #fff;
+  padding: 24px 28px;
+}
+
+.mgr-hero h2 {
+  margin: 0 0 6px;
   font-size: 20px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.4);
+  font-weight: 700;
 }
 
-/* ── Profile Card ── */
-.profile-card {
-  background: rgba(255,255,255,0.07);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 20px;
-  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08);
-  padding: 40px 56px 36px;
+.mgr-hero p {
+  margin: 0;
+  color: #c9d8e4;
+  font-size: 13px;
+}
+
+/* ── KPI grid ── */
+.mgr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.mgr-kpi-card {
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mgr-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.mgr-kpi-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mgr-kpi-value {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  color: #042835;
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+
+.mgr-kpi-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── Panels grid ── */
+.mgr-panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.mgr-panel {
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.mgr-panel h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #042835;
+}
+
+.mgr-quick-btn {
   width: 100%;
-  max-width: 700px;
+  text-align: left;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #374151;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mgr-quick-btn:last-child { margin-bottom: 0; }
+
+.mgr-quick-btn:hover {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.mgr-checklist {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
-.profile-title {
-  font-size: 28px;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 24px;
-  align-self: flex-start;
+/* ── Profile card ── */
+.mgr-profile-card {
+  max-width: 540px;
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
 
-/* ── Avatar ── */
-.avatar-wrapper {
-  margin-bottom: 28px;
-}
-
-.avatar-img {
-  width: 96px;
-  height: 96px;
+.mgr-profile-avatar {
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  object-fit: cover;
-}
-
-.avatar-placeholder {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: #dce3c6;
+  background: linear-gradient(135deg, #042835, #0f4a5f);
+  color: #caf301;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  font-weight: 700;
-  color: #55711d;
-  text-transform: uppercase;
+  font-size: 24px;
+  font-weight: 800;
 }
 
-/* ── Fields ── */
-.profile-fields {
-  width: 100%;
+.mgr-profile-card h2 { margin: 14px 0 4px; font-size: 20px; }
+.mgr-profile-card > p { margin: 0 0 18px; color: #64748b; font-size: 14px; }
+
+.mgr-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mgr-profile-grid div {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.field-row {
-  display: flex;
-  gap: 16px;
-}
-
-.field-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field-group label {
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.7);
-}
-
-.field-group input {
-  height: 52px;
-  border: 1.5px solid rgba(255,255,255,0.15);
-  border-radius: 30px;
-  padding: 0 22px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px;
-  color: #fff;
-  background: rgba(255,255,255,0.08);
-  outline: none;
-  transition: border 0.2s, background 0.2s;
-}
-
-.field-group input:focus {
-  border-color: #CAF301;
-  background: rgba(255,255,255,0.12);
-}
-
-/* ── Edit Button ── */
-.edit-user-btn {
-  width: 100%;
-  height: 50px;
-  background: #CAF301;
-  color: #042835;
-  border: none;
-  border-radius: 30px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-bottom: 20px;
-  transition: background 0.2s;
-}
-
-.edit-user-btn:hover {
-  background: #b8db00;
-}
-
-/* ── Timestamps ── */
-.profile-timestamps {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 4px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-  margin-top: 10px;
 }
 
-.profile-timestamps strong {
-  font-weight: 600;
-  color: #CAF301;
+.mgr-profile-grid span { color: #64748b; font-size: 12px; }
+.mgr-profile-grid strong { font-size: 14px; color: #042835; }
+
+@media (max-width: 1100px) {
+  .mgr-kpi-grid    { grid-template-columns: repeat(2, 1fr); }
+  .mgr-panels-grid { grid-template-columns: 1fr; }
 }

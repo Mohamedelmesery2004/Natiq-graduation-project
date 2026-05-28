@@ -16,10 +16,10 @@ const getAuthHeaders = () => {
 const handleResponse = async (response) => {
     if (response.status === 401) {
         localStorage.removeItem('agent_token');
-        window.location.href = '/'; 
+        window.location.href = '/';
         throw new Error('Unauthorized');
     }
-    
+
     // For 204 No Content
     if (response.status === 204) return null;
 
@@ -77,16 +77,16 @@ export const agentApi = {
     },
 
     claimTicket: async (ticketId) => {
-        const res = await fetch(`${API_BASE}/tickets/${ticketId}/claim`, { 
-            method: 'POST', 
-            headers: getAuthHeaders() 
+        const res = await fetch(`${API_BASE}/tickets/${ticketId}/claim`, {
+            method: 'POST',
+            headers: getAuthHeaders()
         });
         return handleResponse(res);
     },
 
     replyToTicket: async (ticketId, content) => {
-        const res = await fetch(`${API_BASE}/tickets/${ticketId}/reply`, { 
-            method: 'POST', 
+        const res = await fetch(`${API_BASE}/tickets/${ticketId}/reply`, {
+            method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify({ content })
         });
@@ -94,17 +94,17 @@ export const agentApi = {
     },
 
     resolveTicket: async (ticketId) => {
-        const res = await fetch(`${API_BASE}/tickets/${ticketId}/resolve`, { 
-            method: 'POST', 
-            headers: getAuthHeaders() 
+        const res = await fetch(`${API_BASE}/tickets/${ticketId}/resolve`, {
+            method: 'POST',
+            headers: getAuthHeaders()
         });
         return handleResponse(res);
     },
 
     closeTicket: async (ticketId) => {
-        const res = await fetch(`${API_BASE}/tickets/${ticketId}/close`, { 
-            method: 'POST', 
-            headers: getAuthHeaders() 
+        const res = await fetch(`${API_BASE}/tickets/${ticketId}/close`, {
+            method: 'POST',
+            headers: getAuthHeaders()
         });
         return handleResponse(res);
     },
@@ -118,6 +118,14 @@ export const agentApi = {
     // 6. QA Analytics
     getQAAutomatedResults: async (queryParams = '') => {
         const res = await fetch(`${BASE_URL}/api/v1/qa/results${queryParams}`, { headers: getAuthHeaders() });
+        return handleResponse(res);
+    },
+
+    analyzeTicket: async (ticketId) => {
+        const res = await fetch(`${BASE_URL}/api/v1/qa/analyze/${ticketId}`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+        });
         return handleResponse(res);
     },
 
@@ -144,6 +152,61 @@ export const agentApi = {
             method: 'POST',
             headers: token ? { 'Authorization': `Bearer ${token}` } : {},
             body: formData
+        });
+        return handleResponse(res);
+    },
+
+    // 8. Tasks (Calendar)
+    getTasks: async (date) => {
+        const query = date ? `?date=${date}` : '';
+        const res = await fetch(`${API_BASE}/tasks${query}`, { headers: getAuthHeaders() });
+        return handleResponse(res);
+    },
+
+    createTask: async (taskData) => {
+        const res = await fetch(`${API_BASE}/tasks`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(taskData)
+        });
+        return handleResponse(res);
+    },
+
+    updateTask: async (taskId, taskData) => {
+        const res = await fetch(`${API_BASE}/tasks/${taskId}`, {
+            method: 'PATCH',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(taskData)
+        });
+        return handleResponse(res);
+    },
+
+    deleteTask: async (taskId) => {
+        const res = await fetch(`${API_BASE}/tasks/${taskId}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        return handleResponse(res);
+    },
+
+    // 9. Notifications
+    getNotifications: async (queryParams = '') => {
+        const res = await fetch(`${API_BASE}/notifications${queryParams}`, { headers: getAuthHeaders() });
+        return handleResponse(res);
+    },
+
+    markNotificationAsRead: async (notificationId) => {
+        const res = await fetch(`${API_BASE}/notifications/${notificationId}/read`, {
+            method: 'PATCH',
+            headers: getAuthHeaders()
+        });
+        return handleResponse(res);
+    },
+
+    markAllNotificationsAsRead: async () => {
+        const res = await fetch(`${API_BASE}/notifications/read-all`, {
+            method: 'PATCH',
+            headers: getAuthHeaders()
         });
         return handleResponse(res);
     },
