@@ -137,6 +137,7 @@ function UsersManagement() {
         setOpenMenu(id);
     }
 
+    // eslint-disable-next-line no-unused-vars
     function openAdd() {
         setForm(emptyForm());
         setError(null);

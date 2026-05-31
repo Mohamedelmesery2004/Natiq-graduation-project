@@ -6,6 +6,7 @@ import ClientDashboard from "./pages/ClientDashboard";
 import NatiqDashboard from "./pages/NatiqDashboard";
 import TeamLeaderDashboard from "./pages/TeamLeaderDashboard";
 import OwnerDashboard from "./pages/OwnerDashboard";
+import CustomerPhone from "./pages/CustomerPhone";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -25,6 +26,7 @@ function App() {
         <Route path="/settings" element={<NatiqDashboard />} />
         <Route path="/team-leader" element={<TeamLeaderDashboard />} />
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+        <Route path="/phone" element={<CustomerPhone />} />
       </Routes>
     </BrowserRouter>
   );

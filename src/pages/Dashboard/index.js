@@ -41,19 +41,8 @@ function readStoredUser() {
     catch { return {}; }
 }
 
-function titleForTab(tab) {
-    const map = {
-        overview: 'Manager Command Center',
-        users: 'Users Management',
-        roles: 'Roles Management',
-        permissions: 'Permissions Management',
-        role_permissions: 'Role-Permissions Matrix',
-        audit_logs: 'Audit Logs',
-        profile: 'My Profile',
-        companies: 'Companies',
-    };
-    return map[tab] || 'Dashboard';
-}
+
+
 
 function Dashboard() {
     const navigate = useNavigate();

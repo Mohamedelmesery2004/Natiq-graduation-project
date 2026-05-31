@@ -36,6 +36,7 @@ import {
     FlagIcon,
     TicketIcon,
     BoltIcon,
+    ClipboardDocumentCheckIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarSolid } from "@heroicons/react/24/solid";
 
@@ -190,7 +191,7 @@ function PeriodDropdown({ value, onChange }) {
     );
 }
 
-function StatCardLight({ title, value, note, badge, period, onPeriodChange, loading, pulseKey, style, icon: Icon, accent }) {
+function StatCardLight({ title, value, note, badge, period, onPeriodChange, loading, pulseKey, style, icon: Icon, accent, onClick }) {
     const numericTarget = (!loading && value !== null && value !== undefined && /^\d+$/.test(String(value).trim()))
         ? parseFloat(value) : null;
     const animated = useCountUp(numericTarget, loading);
@@ -201,7 +202,7 @@ function StatCardLight({ title, value, note, badge, period, onPeriodChange, load
                 : value;
 
     return (
-        <div className="cd-stat-card cd-stat-card--animated" style={{ ...style, '--accent': accent || '#CAF301' }}>
+        <div className="cd-stat-card cd-stat-card--animated" style={{ ...style, '--accent': accent || '#CAF301', cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
             <div className="cd-stat-card-accent-bar" />
             <div className="cd-stat-card-header">
                 <div className="cd-stat-title-row">
@@ -231,7 +232,7 @@ function StatCardLight({ title, value, note, badge, period, onPeriodChange, load
     );
 }
 
-function StatCardDark({ title, value, note, badge, period, onPeriodChange, loading, pulseKey, style, icon: Icon }) {
+function StatCardDark({ title, value, note, badge, period, onPeriodChange, loading, pulseKey, style, icon: Icon, onClick }) {
     const numericTarget = (!loading && value !== null && value !== undefined && /^\d+$/.test(String(value).trim()))
         ? parseFloat(value) : null;
     const animated = useCountUp(numericTarget, loading);
@@ -242,7 +243,7 @@ function StatCardDark({ title, value, note, badge, period, onPeriodChange, loadi
                 : value;
 
     return (
-        <div className="cd-stat-card cd-stat-card-dark cd-stat-card--animated" style={style}>
+        <div className="cd-stat-card cd-stat-card-dark cd-stat-card--animated" style={{ ...style, cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
             <div className="cd-stat-card-header">
                 <div className="cd-stat-title-row">
                     {Icon && (
@@ -291,6 +292,7 @@ function CalendarView() {
     const [addingTask, setAddingTask] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
 
+    // eslint-disable-next-line no-unused-vars
     const storageKey = "natiq_calendar_tasks";
 
     const year = viewDate.getFullYear();
@@ -695,24 +697,12 @@ function CalendarView() {
 ══════════════════════════════════════ */
 function useToast() {
     const [toasts, setToasts] = useState([]);
-    const show = (message, type = 'success') => {
-        const id = Date.now();
+    const show = useCallback((message, type = 'success') => {
+        const id = Date.now() + Math.random();
         setToasts(prev => [...prev, { id, message, type }]);
         setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3500);
-    };
-    const ToastContainer = () => (
-        <div className="cd-toast-container">
-            {toasts.map(t => (
-                <div key={t.id} className={`cd-toast cd-toast-${t.type}`}>
-                    <span className="cd-toast-icon">
-                        {t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ'}
-                    </span>
-                    {t.message}
-                </div>
-            ))}
-        </div>
-    );
-    return { show, ToastContainer };
+    }, []);
+    return { show, toasts };
 }
 
 /* ═══════════════════════════════════════
@@ -745,8 +735,12 @@ function TicketsView() {
     const chatInputRef = useRef(null);
     const [loadingTickets, setLoadingTickets] = useState(false);
     const [loadingMessages, setLoadingMessages] = useState(false);
+    const [isClaiming, setIsClaiming] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
 
-    const { show: showToast, ToastContainer } = useToast();
+    const { show: showToast, toasts } = useToast();
+    const isClaimingRef = useRef(false);
+    const isClosingRef = useRef(false);
 
     // Auto-focus input when ticket selection changes
     useEffect(() => {
@@ -787,6 +781,14 @@ function TicketsView() {
             setRefreshTrigger(prev => prev + 1);
         });
 
+        socket.on('ticket:updated', (payload) => {
+            const user = getAgentUser();
+            if (payload.update === 'bulk_assigned' && String(payload.assignedTo) === String(user?._id)) {
+                showToast("A ticket has been assigned to you by a Team Leader!", "info");
+            }
+            setRefreshTrigger(prev => prev + 1);
+        });
+
         setSocketInstance(socket);
 
         return () => {
@@ -811,8 +813,8 @@ function TicketsView() {
             let queryParams = "";
             const parts = [];
             if (filter === "Pending") parts.push("queue=unassigned");
-            else if (filter === "Assigned") parts.push("queue=assigned");
-            else if (filter === "Opened") parts.push("status=in_progress");
+            else if (filter === "Assigned") parts.push("queue=assigned&status=pending");
+            else if (filter === "Opened") parts.push("status=opened");
             else if (filter === "Closed") parts.push("status=closed");
 
             if (channel !== 'all') parts.push(`channel=${channel}`);
@@ -842,13 +844,8 @@ function TicketsView() {
     }, []);
 
     useEffect(() => {
-        // Only clear selected ticket if it's a manual filter change, 
-        // not an automatic selection from claim
-        if (!selectedTicket || (selectedTicket.status !== 'in_progress' && filter === 'Opened')) {
-            setSelectedTicket(null);
-        }
         fetchTickets();
-    }, [filter, channel, selectedTicket, fetchTickets]);
+    }, [filter, channel, fetchTickets]);
 
     // Use a separate effect for refresh triggered by sockets (debounced)
     useEffect(() => {
@@ -886,28 +883,39 @@ function TicketsView() {
     };
 
     const handleClaim = async () => {
-        if (!selectedTicket) return;
+        if (!selectedTicket || isClaimingRef.current) return;
+        isClaimingRef.current = true;
+        setIsClaiming(true);
         try {
             await agentApi.claimTicket(selectedTicket._id);
             showToast('Ticket claimed successfully!', 'success');
             // Update the local status immediately so the UI doesn't clear it
-            setSelectedTicket(prev => ({ ...prev, status: 'in_progress' }));
+            setSelectedTicket(prev => ({ ...prev, status: 'opened' }));
             setFilter("Opened");
         } catch (error) {
             console.error("Claim failed:", error);
             showToast('Failed to claim ticket.', 'error');
+        } finally {
+            isClaimingRef.current = false;
+            setIsClaiming(false);
         }
     };
 
     const handleClose = async () => {
-        if (!selectedTicket) return;
+        if (!selectedTicket || isClosingRef.current) return;
+        isClosingRef.current = true;
+        setIsClosing(true);
         try {
             await agentApi.closeTicket(selectedTicket._id);
             showToast('Ticket closed successfully!', 'success');
+            setSelectedTicket(prev => ({ ...prev, status: 'closed' }));
             setFilter("Closed");
         } catch (error) {
             console.error("Close failed:", error);
             showToast('Failed to close ticket.', 'error');
+        } finally {
+            isClosingRef.current = false;
+            setIsClosing(false);
         }
     };
 
@@ -935,7 +943,16 @@ function TicketsView() {
 
     return (
         <div className="cd-wa-layout">
-            <ToastContainer />
+            <div className="cd-toast-container">
+                {toasts.map(t => (
+                    <div key={t.id} className={`cd-toast cd-toast-${t.type}`}>
+                        <span className="cd-toast-icon">
+                            {t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ'}
+                        </span>
+                        {t.message}
+                    </div>
+                ))}
+            </div>
             <div className="cd-wa-rail">
                 <button
                     className={`cd-wa-rail-btn ${channel === 'all' ? 'cd-wa-rail-active' : ''}`}
@@ -1049,14 +1066,14 @@ function TicketsView() {
                                 </div>
                             </div>
                             <div className="cd-chat-header-actions">
-                                {filter === "Pending" && (
-                                    <button className="cd-chat-action-btn cd-chat-claim-btn" onClick={handleClaim}>
+                                {selectedTicket.status === 'pending' && (
+                                    <button className="cd-chat-action-btn cd-chat-claim-btn" onClick={handleClaim} disabled={isClaiming} style={{ opacity: isClaiming ? 0.7 : 1 }}>
                                         <PlusIcon className="cd-chat-btn-icon" />
                                         Claim
                                     </button>
                                 )}
-                                {(filter === "Opened" || filter === "Assigned") && (
-                                    <button className="cd-chat-action-btn cd-chat-close-btn" onClick={handleClose}>
+                                {selectedTicket.status === 'opened' && (
+                                    <button className="cd-chat-action-btn cd-chat-close-btn" onClick={handleClose} disabled={isClosing} style={{ opacity: isClosing ? 0.7 : 1 }}>
                                         Close Ticket
                                     </button>
                                 )}
@@ -1112,11 +1129,11 @@ function TicketsView() {
                                         ref={chatInputRef}
                                         className="cd-chat-input"
                                         type="text"
-                                        placeholder={selectedTicket.status === 'in_progress' || (filter === "Assigned" && selectedTicket.status === 'open') ? "Type your message..." : "Claim this ticket to reply..."}
+                                        placeholder={selectedTicket.status === 'opened' || (filter === "Assigned" && selectedTicket.status === 'opened') ? "Type your message..." : "Claim this ticket to reply..."}
                                         value={inputMsg}
                                         onChange={(e) => setInputMsg(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                                        disabled={selectedTicket.status !== 'in_progress' && (filter !== "Assigned" || selectedTicket.status !== 'open')}
+                                        disabled={selectedTicket.status !== 'opened' && (filter !== "Assigned" || selectedTicket.status !== 'opened')}
                                     />
                                     <button className="cd-chat-mic-btn">
                                         <MicrophoneIcon className="cd-chat-mic-icon" />
@@ -1125,7 +1142,7 @@ function TicketsView() {
                                 <button
                                     className={`cd-chat-send-btn ${inputMsg.trim() ? 'cd-chat-send-active' : ''}`}
                                     onClick={handleSend}
-                                    disabled={!inputMsg.trim() || (selectedTicket.status !== 'in_progress' && (filter !== "Assigned" || selectedTicket.status !== 'open'))}
+                                    disabled={!inputMsg.trim() || (selectedTicket.status !== 'opened' && (filter !== "Assigned" || selectedTicket.status !== 'opened'))}
                                 >
                                     <PaperAirplaneIcon className="cd-chat-send-icon" />
                                 </button>
@@ -1161,7 +1178,7 @@ const TicketCard = memo(({ ticket, isActive, onClick, formatRelativeTime, priori
                         <span className="cd-tkt-name">{ticket?.userId?.name || 'Customer'}</span>
                         <span className="cd-tkt-preview-line">
                             <HashtagIcon className="cd-tkt-hash-icon" />
-                            {ticket?.ticketNumber}
+                            <span style={{ color: '#64748b', fontWeight: 600, marginLeft: 4, marginRight: 6 }}>{ticket?.ticketNumber}</span>
                             <span className={`cd-tkt-priority-dot ${pClass}`} />
                             <span className="cd-tkt-priority-text">{ticket?.priority || 'normal'}</span>
                         </span>
@@ -1229,7 +1246,7 @@ const MessageItem = memo(({ msg, idx, selectedTicket }) => {
                 </div>
             )}
             <div className="cd-msg-content-wrap">
-                <div className={`cd-msg-bubble cd-bubble-${source}`}>
+                <div className={`cd-msg-bubble cd-bubble-${source}`} dir="auto">
                     {msg.content}
                 </div>
                 {showTime && (
@@ -2093,6 +2110,7 @@ function ProfileView({ user }) {
 /* ═══════════════════════════════════════
    INCOMING CALL OVERLAY
 ═══════════════════════════════════════ */
+// eslint-disable-next-line no-unused-vars
 function IncomingCallOverlay({ callInfo, onAnswer }) {
     return (
         <div className="cd-call-overlay">
@@ -2260,6 +2278,7 @@ function NatiqDashboard() {
     const activeNav = getActiveNavFromPath(location.pathname);
     const [period, setPeriod] = useState("Monthly");
     const [refreshCount, setRefreshCount] = useState(0);
+    // eslint-disable-next-line no-unused-vars
     const [chartTooltip, setChartTooltip] = useState(null);
     const [agentUser, setAgentUser] = useState(getAgentUser());
 
@@ -2473,12 +2492,16 @@ function NatiqDashboard() {
         () => Math.max(...assignedSeries.map(d => d.count || 0), ...resolvedSeries.map(d => d.count || 0), 1),
         [assignedSeries, resolvedSeries]
     );
+    // eslint-disable-next-line no-unused-vars
     const darkChartPoints = useMemo(() => buildChartPoints(assignedSeries, sharedMax), [assignedSeries, sharedMax]);
+    // eslint-disable-next-line no-unused-vars
     const limeChartPoints = useMemo(() => buildChartPoints(resolvedSeries, sharedMax), [resolvedSeries, sharedMax]);
+    // eslint-disable-next-line no-unused-vars
     const chartYLabels = useMemo(
         () => [sharedMax, Math.round(sharedMax * 0.75), Math.round(sharedMax * 0.5), Math.round(sharedMax * 0.25), 0],
         [sharedMax]
     );
+    // eslint-disable-next-line no-unused-vars
     const chartXLabels = useMemo(() => {
         const src = assignedSeries.length ? assignedSeries : resolvedSeries;
         if (!src.length) return [];
@@ -2595,6 +2618,16 @@ function NatiqDashboard() {
             setUnreadNotifCount((c) => c + 1);
         });
 
+        adminSocket.on('ticket:new', () => {
+            fetchPendingCount();
+            fetchDashboard();
+        });
+
+        adminSocket.on('ticket:updated', () => {
+            fetchPendingCount();
+            fetchDashboard();
+        });
+
         socket.on('connect', () => console.log('[Calls] socket connected'));
         socket.on('connect_error', (err) => console.error('[Calls] connect error:', err.message));
 
@@ -2639,9 +2672,12 @@ function NatiqDashboard() {
             setAvailableCalls((prev) => prev.filter((call) => call.callId !== callId));
         });
 
-        return () => { socket.disconnect(); };
+        return () => { 
+            socket.disconnect(); 
+            adminSocket.disconnect();
+        };
         // eslint-disable-next-line
-    }, []);
+    }, [fetchPendingCount, fetchDashboard]);
 
     // Setup Call Recording
     const startRecording = useCallback(() => {
@@ -3002,17 +3038,17 @@ function NatiqDashboard() {
                                 </div>
                             </div>
 
-                            {/* ── KPIs Row ── */}
                             <div className="cd-bento-kpis">
                                 <StatCardDark
-                                    title="Flagged Tickets"
-                                    value={uiKpis.flaggedTickets ?? 0}
-                                    note="Flagged urgent & high priority"
-                                    badge={tasks.inProgressTicketsCount ?? ""}
+                                    title="Assigned Tickets"
+                                    value={uiKpis.assignedTickets ?? 0}
+                                    note="Assigned to you by a Team Leader"
+                                    badge={uiKpis.assignedTickets > 0 ? `${uiKpis.assignedTickets}+` : ""}
                                     loading={dashLoading}
                                     pulseKey={refreshCount}
-                                    icon={FlagIcon}
+                                    icon={ClipboardDocumentCheckIcon}
                                     style={{ '--card-delay': '0ms' }}
+                                    onClick={() => navigate("/tickets?filter=Assigned")}
                                 />
                                 <StatCardLight
                                     title="Pending Tickets"
@@ -3024,6 +3060,7 @@ function NatiqDashboard() {
                                     icon={TicketIcon}
                                     accent="#f59e0b"
                                     style={{ '--card-delay': '60ms' }}
+                                    onClick={() => navigate("/tickets?filter=Pending")}
                                 />
                                 <StatCardLight
                                     title="Avg. Response Time"

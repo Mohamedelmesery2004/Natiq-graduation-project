@@ -1730,7 +1730,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px 24px;
-    background: linear-gradient(135deg, rgba(4, 40, 53, 0.95) 0%, rgba(10, 79, 94, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(4, 40, 53, 0.95) 0%, rgba(10, 79, 94, 0.95) 100%) !important;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     flex-shrink: 0;
@@ -1780,7 +1780,7 @@
 .cd-chat-name {
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: #fff !important;
 }
 
 .cd-chat-channel-badge {
@@ -1804,7 +1804,7 @@
     letter-spacing: 0.2px;
 }
 
-.cd-chat-status-open,
+.cd-chat-status-opened,
 .cd-chat-status-in-progress {
     background: rgba(46, 204, 113, 0.2);
     color: #2ecc71;
@@ -1972,11 +1972,12 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    min-width: 0;
+    max-width: calc(100% - 40px);
 }
 
 .cd-msg-bubble {
-    max-width: 420px;
+    max-width: 100% !important;
+    width: max-content !important;
     padding: 12px 16px;
     border-radius: 18px;
     font-size: 13px;
